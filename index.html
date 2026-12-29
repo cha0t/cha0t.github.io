@@ -1,23 +1,136 @@
-<!doctype html>
-<html lang=en>
+<!DOCTYPE html>
+<!--
+                 /\                                      /\
+    /\      /\  /  \    /\  _... BURNOUTBBS ..._  /\    /  \  /\      /\
+_/\/  \  /\/  \/    \  /  \/    ~~~~~~~~~~~~    \/  \  /    \/  \/\  /  \/\_
+       \/            \/                              \/            \/
+
+                   if the world goes down, keep your head up.
+
+Title      : Ground Station
+Sub        : Terminal Zero
+Runlevel   : six
+Version    : 2.0
+Released   : 2026
+Description: browser-native games and operations
+Status     : live - the hub lives at /
+
+-->
+<html lang="en">
 <head>
-<meta charset=utf-8>
-<meta name=viewport content='width=device-width, initial-scale=1'>
-<title>K - under construction</title>
-<style>
-:root { color-scheme: dark; }
-body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b0d10; color: #cfd6dd; font-family: system-ui, sans-serif; text-align: center; }
-h1 { margin: 0 0 .4rem; font-size: 1.7rem; font-weight: 600; color: #e8edf2; letter-spacing: .04em; }
-p { margin: .35rem 0; color: #8b98a5; }
-a { color: #7ee2b8; text-decoration: none; border-bottom: 1px solid rgba(126,226,184,.35); }
-a:hover { border-bottom-color: #7ee2b8; }
-</style>
+        <title>Ground Station - Terminal Zero</title>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta NAME="language"    CONTENT="en">
+        <meta NAME="author"      CONTENT="g0t.be">
+        <meta NAME="description" CONTENT="Ground Station - Terminal Zero. Browser-native games and operations, runlevel six.">
+        <meta NAME="robots"      CONTENT="index,follow">
+
+        <link href="station.css" rel="stylesheet" type="text/css" />
+        <link href="favicon.ico" rel="icon" type="image/x-icon" />
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 </head>
 <body>
-<div>
-<h1>K</h1>
-<p>The hub is being rebuilt - neon not yet installed.</p>
-<p>Meanwhile: <a href='http://g0t.be/'>the gaming site</a></p>
-</div>
+<div id="top"></div>
+
+<!-- ==================== hero ==================== -->
+<section class="hero">
+        <h2 class="headline">Ground Station</h2>
+        <h1 class="subhead" data-text="Terminal Zero">Terminal Zero</h1>
+        <p class="tagline">&lbrack;runlevel six&rbrack;</p>
+        <p class="bootline"><span id="boot"></span><span class="cursor">&#9608;</span></p>
+        <h5 class="fancy-text">press space to continue</h5>
+</section>
+
+<!-- ==================== nav ==================== -->
+<nav class="station-nav" id="station">
+        <a href="#triton">&lbrack;triton&rbrack;</a>
+        <a href="notepad.html">&lbrack;notes&rbrack;</a>
+        <a href="#status">&lbrack;status&rbrack;</a>
+</nav>
+
+<main>
+
+        <!-- ==================== project triton ==================== -->
+        <section class="panel panel--wide" id="triton">
+                <h2>&lbrack;project triton&rbrack;</h2>
+                <figure class="triton-fig">
+                        <img src="images/triton-icon.png" alt="project triton - the triton icon" />
+                </figure>
+                <p>blocks fall&period; lines clear&period; and every so often a piece lands carrying a glyph it should not have&colon; lock six or more connected same-glyph cells and the board answers with fire&period;</p>
+                <p>a neon-tokyo take on tetris - pure html5, no install, no build, no network&period; runs straight off the file system&period;</p>
+                <div class="glyph-row" aria-hidden="true">
+                        <span class="glyph">&#9889; volt &mdash; clears every row it touches</span>
+                        <span class="glyph">&#9650; heat &mdash; melts a 3x3 zone</span>
+                        <span class="glyph">&#10052; cryo &mdash; shatters and slows gravity</span>
+                        <span class="glyph">&#98576; virus &mdash; spreads, then purges</span>
+                </div>
+                <p class="dim">triton gets its own repo once the packing is done&period; not today, not tomorrow &mdash; but this frequency stays live&period;</p>
+        </section>
+
+        <!-- ==================== notes terminal ==================== -->
+        <section class="panel" id="notes">
+                <h2>&lbrack;the notes terminal&rbrack;</h2>
+                <p>a persistent notepad that lives entirely in your browser&period; brain dumps, half-finished thoughts, whatever survives the night&period; storage is local and yours &mdash; export to json, import elsewhere, lose nothing&period;</p>
+                <p><a href="notepad.html">open the notes terminal</a></p>
+                <div class="console-mock">
+<p><span class="prompt">ground-station:~$</span> notes --status</p>
+<p><span class="ok">&lbrack;loaded&rbrack;</span> storage&colon; local &middot; autosave&colon; on &middot; export&colon; json</p>
+                </div>
+        </section>
+
+        <!-- ==================== status ==================== -->
+        <section class="panel" id="status">
+                <h2>&lbrack;status&rbrack;</h2>
+                <ul class="statuslist">
+                        <li><span class="key">runlevel</span> <span class="val">six &mdash; reboot in progress <span class="dot dot--blink"></span></span></li>
+                        <li><span class="key">hosting</span> <span class="val">relocating to a new orbit</span></li>
+                        <li><span class="key">https</span> <span class="val">pending activation</span></li>
+                        <li><span class="key">apex</span> <span class="val">transfer queued</span></li>
+                        <li><span class="key">carrier</span> <span class="val">nominal <span class="eq" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b></span></span></li>
+                </ul>
+        </section>
+
+        <!-- ==================== signoff ==================== -->
+        <section class="panel panel--wide" id="signoff">
+                <figure class="nosey-fig">
+                        <img src="images/vinnie_nosey.png" alt="vinnie, squinting at you" />
+                </figure>
+                <p class="snark">still down here&quest; the station notes your dedication&period; vinnie, apparently, does not&period;</p>
+                <p class="dim">this station stores no cookies, runs no trackers, and phones nobody&period; styles and images were made by the site maintainer with free open source software &mdash; render engines eevee and cycles in blender &lpar;blender&period;org&rpar;, image editor gimp &lpar;gimp&period;org&rpar;, the text editor nano &mdash; plus one tiny triton by gleam and k&period;</p>
+                <h5 class="fancy-text"><a href="#top">&lbrack;PgUp&rbrack;</a></h5>
+                <h2>o_O</h2>
+        </section>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var boot = document.getElementById('boot');
+  var line = 'carrier lock acquired - telemetry nominal - the ground station is listening';
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (boot) {
+    if (reduced) {
+      boot.textContent = line;
+    } else {
+      var i = 0;
+      (function tick() {
+        boot.textContent = line.slice(0, ++i);
+        if (i < line.length) { setTimeout(tick, 22 + Math.random() * 40); }
+      })();
+    }
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey &&
+        (window.pageYOffset || document.documentElement.scrollTop) < 24) {
+      e.preventDefault();
+      document.getElementById('station').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+    }
+  });
+})();
+</script>
 </body>
 </html>

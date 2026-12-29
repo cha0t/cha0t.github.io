@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notepad</title>
+    <style>
+        /* Dark theme tailored for sysadmins and devs */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Sidebar for Tabs */
+        #sidebar {
+            width: 250px;
+            background-color: #252526;
+            border-right: 1px solid #444;
+            display: flex;
+            flex-direction: column;
+        }
+        #sidebar-header {
+            padding: 12px;
+            border-bottom: 1px solid #444;
+        }
+        #add-note-btn {
+            width: 100%;
+            padding: 8px;
+            background-color: #0e639c;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        #add-note-btn:hover {
+            background-color: #1177bb;
+        }
+        /* Export / Import controls - for moving notes between origins (http -> https) */
+        #btn-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        #btn-row button {
+            flex: 1;
+            padding: 8px 4px;
+            background-color: #3a3d41;
+            color: #d4d4d4;
+            border: 1px solid #444;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+        #btn-row button:hover {
+            background-color: #4b4e52;
+            border-color: #4daafc;
+        }
+        #tab-list {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+        .tab {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .tab:hover {
+            background-color: #2a2d2e;
+        }
+        .tab.active {
+            background-color: #37373d;
+            border-left-color: #4daafc;
+            color: #ffffff;
+        }
+        .delete-btn {
+            color: #888;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: none;
+        }
+        .tab:hover .delete-btn {
+            display: block;
+        }
+        .delete-btn:hover {
+            color: #f48771;
+        }
+
+        /* Main Editor Area */
+        #main {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #1e1e1e;
+        }
+        header {
+            background-color: #2d2d2d;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #444;
+        }
+        #note-title {
+            background: transparent;
+            border: none;
+            color: #4daafc;
+            font-size: 1.2rem;
+            font-weight: bold;
+            outline: none;
+            width: 70%;
+            font-family: inherit;
+        }
+        #note-title::placeholder {
+            color: #666;
+        }
+        #status {
+            font-size: 0.85rem;
+            color: #888;
+        }
+        #editor {
+            flex-grow: 1;
+            width: 100%;
+            border: none;
+            padding: 20px;
+            box-sizing: border-box;
+            background-color: transparent;
+            color: inherit;
+            font-family: 'Consolas', 'Courier New', Courier, monospace;
+            font-size: 1rem;
+            resize: none;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="sidebar">
+        <div id="sidebar-header">
+            <button id="add-note-btn">+ New Note</button>
+            <div id="btn-row">
+                <button id="export-btn" title="Download all notes as a JSON file. Use this to move your notes to the https version of the site.">&darr; Export all</button>
+                <button id="import-btn" title="Restore notes from an export file. Replaces the notes currently stored in this browser.">&uarr; Import</button>
+            </div>
+            <input type="file" id="import-file" accept=".json,application/json" style="display:none">
+        </div>
+        <div id="tab-list"></div>
+    </div>
+    
+    <div id="main">
+        <header>
+            <input type="text" id="note-title" placeholder="Note Title...">
+            <span id="status">All changes saved</span>
+        </header>
+        <textarea id="editor" placeholder="Start typing your notes here..."></textarea>
+    </div>
+
+    <script>
+        // DOM Elements
+        const tabList = document.getElementById('tab-list');
+        const addBtn = document.getElementById('add-note-btn');
+        const noteTitleInput = document.getElementById('note-title');
+        const editor = document.getElementById('editor');
+        const status = document.getElementById('status');
+
+        const STORAGE_KEY = 'html5_notepad_tabs';
+        let saveTimeout = null;
+
+        // 1. Initialize State
+        // Load existing notes or create a default one if empty
+        let notes = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        if (notes.length === 0) {
+            notes.push({ id: Date.now().toString(), title: 'Untitled Note', content: '' });
+        }
+        
+        // Track the currently active note
+        let activeNoteId = localStorage.getItem('html5_notepad_active') || notes[0].id;
+        
+        // Ensure activeNoteId exists in our array (fallback if deleted)
+        if (!notes.some(n => n.id === activeNoteId)) {
+            activeNoteId = notes[0].id;
+        }
+
+        // 2. Core Functions
+        function saveToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+            localStorage.setItem('html5_notepad_active', activeNoteId);
+            status.textContent = 'All changes saved';
+        }
+
+        function triggerAutoSave() {
+            status.textContent = 'Saving...';
+            clearTimeout(saveTimeout);
+            saveTimeout = setTimeout(saveToStorage, 500);
+        }
+
+        function renderTabs() {
+            tabList.innerHTML = '';
+            notes.forEach(note => {
+                const tab = document.createElement('div');
+                tab.className = `tab ${note.id === activeNoteId ? 'active' : ''}`;
+                tab.textContent = note.title || 'Untitled Note';
+                
+                // Add delete button
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-btn';
+                deleteBtn.innerHTML = '&times;';
+                deleteBtn.title = 'Delete note';
+                deleteBtn.onclick = (e) => {
+                    e.stopPropagation(); // Prevent triggering tab switch
+                    deleteNote(note.id);
+                };
+
+                tab.appendChild(deleteBtn);
+                tab.onclick = () => switchNote(note.id);
+                tabList.appendChild(tab);
+            });
+        }
+
+        function switchNote(id) {
+            activeNoteId = id;
+            const activeNote = notes.find(n => n.id === id);
+            
+            // Update editor and title fields
+            noteTitleInput.value = activeNote.title;
+            editor.value = activeNote.content;
+            
+            saveToStorage();
+            renderTabs();
+        }
+
+        function createNote() {
+            const newNote = {
+                id: Date.now().toString(),
+                title: 'New Note',
+                content: ''
+            };
+            notes.push(newNote);
+            switchNote(newNote.id);
+        }
+
+        function deleteNote(id) {
+            if (notes.length === 1) {
+                alert("You cannot delete your only note. Just clear it instead!");
+                return;
+            }
+            if (confirm("Are you sure you want to delete this note?")) {
+                notes = notes.filter(n => n.id !== id);
+                // If we deleted the active note, switch to the first available note
+                if (activeNoteId === id) {
+                    activeNoteId = notes[0].id;
+                }
+                switchNote(activeNoteId);
+            }
+        }
+
+        // 3. Event Listeners
+        addBtn.addEventListener('click', createNote);
+
+        // Update note title dynamically
+        noteTitleInput.addEventListener('input', (e) => {
+            const activeNote = notes.find(n => n.id === activeNoteId);
+            activeNote.title = e.target.value;
+            triggerAutoSave();
+            renderTabs(); // Re-render to update the sidebar tab name
+        });
+
+        // Update note content dynamically
+        editor.addEventListener('input', (e) => {
+            const activeNote = notes.find(n => n.id === activeNoteId);
+            activeNote.content = e.target.value;
+            triggerAutoSave();
+        });
+
+        // 5. Export / Import (note migration between origins, e.g. http -> https)
+        const exportBtn = document.getElementById('export-btn');
+        const importBtn = document.getElementById('import-btn');
+        const importFile = document.getElementById('import-file');
+
+        function exportNotes() {
+            const payload = {
+                format: 'g0t-notepad-export',
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                origin: location.origin,
+                noteCount: notes.length,
+                activeNoteId: activeNoteId,
+                notes: notes
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const ts = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate())
+                     + '_' + pad(now.getHours()) + '-' + pad(now.getMinutes());
+            a.href = url;
+            a.download = 'g0t-notepad-export-' + ts + '.json';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            status.textContent = 'Exported ' + notes.length + ' note(s) to file';
+        }
+
+        // Sanitize any notes array into a clean {id, title, content} list
+        function normalizeNotes(raw) {
+            if (!Array.isArray(raw)) return null;
+            const seen = new Set();
+            const out = [];
+            for (const n of raw) {
+                if (!n || typeof n.content !== 'string') continue;
+                let id = (n.id !== undefined && n.id !== null) ? String(n.id) : null;
+                if (!id || seen.has(id)) {
+                    id = Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+                }
+                seen.add(id);
+                out.push({
+                    id: id,
+                    title: (typeof n.title === 'string') ? n.title : 'Untitled Note',
+                    content: n.content
+                });
+            }
+            return out.length ? out : null;
+        }
+
+        // Accepts: (a) this app's export format, (b) a raw notes array
+        // (console dump of html5_notepad_tabs), (c) a full localStorage dump
+        function parseImportText(text) {
+            let data;
+            try {
+                data = JSON.parse(text);
+            } catch (e) {
+                return null;
+            }
+            if (data && typeof data === 'object' && Array.isArray(data.notes)) {
+                return normalizeNotes(data.notes);
+            }
+            if (Array.isArray(data)) {
+                return normalizeNotes(data);
+            }
+            if (data && typeof data === 'object') {
+                const raw = data.html5_notepad_tabs || data.notes;
+                if (typeof raw === 'string') {
+                    try {
+                        return normalizeNotes(JSON.parse(raw));
+                    } catch (e) {
+                        return null;
+                    }
+                }
+            }
+            return null;
+        }
+
+        function importNotesFromFile(file) {
+            const reader = new FileReader();
+            reader.onload = () => {
+                const imported = parseImportText(String(reader.result));
+                if (!imported) {
+                    alert('Could not read any notes from this file.\nUse a file exported via the Export button, or a JSON dump of the html5_notepad_tabs storage key.');
+                    return;
+                }
+                const ok = confirm(
+                    'Import ' + imported.length + ' note(s) from "' + file.name + '"?\n\n' +
+                    'This REPLACES the ' + notes.length + ' note(s) currently stored in this browser.\n\n' +
+                    'Export first if you want to keep the current ones.'
+                );
+                if (!ok) return;
+                clearTimeout(saveTimeout); // drop any pending autosave from the old state
+                notes = imported;
+                activeNoteId = notes[0].id;
+                saveToStorage();
+                renderTabs();
+                switchNote(activeNoteId);
+                status.textContent = 'Imported ' + notes.length + ' note(s)';
+            };
+            reader.onerror = () => alert('Could not read the file.');
+            reader.readAsText(file);
+        }
+
+        exportBtn.addEventListener('click', exportNotes);
+        importBtn.addEventListener('click', () => {
+            importFile.value = ''; // allow re-selecting the same file
+            importFile.click();
+        });
+        importFile.addEventListener('change', () => {
+            const file = importFile.files && importFile.files[0];
+            if (file) importNotesFromFile(file);
+        });
+
+        // 4. Initial Render
+        switchNote(activeNoteId); // Populates the inputs and renders tabs
+    </script>
+</body>
+</html>
