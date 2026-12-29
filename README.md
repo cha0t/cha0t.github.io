@@ -19,4 +19,4 @@ A hobby game development project for the browser: small games, Three.js experime
 
 ## Links
 
-- [**Main site**](https://g0t.be) - the arcade - coming soon
+- [**Main site**](http://g0t.be) - the arcade - coming soon
